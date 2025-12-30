@@ -4,6 +4,7 @@ import {
   Alert,
   Dimensions,
   Image,
+  RefreshControl,
   ScrollView,
   StyleSheet,
   Text,
@@ -39,6 +40,7 @@ interface DashboardData {
 export default function Dashboard() {
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [currentSlide, setCurrentSlide] = useState(0);
   const scrollViewRef = useRef<ScrollView>(null);
   const router = useRouter();
@@ -84,6 +86,20 @@ export default function Dashboard() {
     router.replace("/login");
   };
 
+  const onRefresh = async () => {
+    setRefreshing(true);
+    try {
+      const response = await getDashboard();
+      if (response.status) {
+        setData(response);
+      }
+    } catch (error) {
+      Alert.alert("Error", "Failed to refresh data");
+    } finally {
+      setRefreshing(false);
+    }
+  };
+
   if (loading) {
     return (
       <View style={styles.loadingContainer}>
@@ -103,7 +119,14 @@ export default function Dashboard() {
       <ScrollView
         style={styles.scrollView}
         showsVerticalScrollIndicator={false}
-        bounces={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor="#fff"
+            colors={["#fff"]}
+          />
+        }
       >
         <View style={styles.header}>
           <View style={styles.userInfo}>
