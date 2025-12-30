@@ -72,7 +72,12 @@ export default function Dashboard() {
       if (response.status) {
         setData(response);
       } else {
-        Alert.alert("Error", "Failed to load dashboard");
+        if (response.msg === "Invalid or expired token") {
+          await clearToken();
+          router.replace("/login");
+        } else {
+          Alert.alert("Error", "Failed to load dashboard");
+        }
       }
     } catch (error) {
       Alert.alert("Error", "Network error. Please try again.");
@@ -92,6 +97,9 @@ export default function Dashboard() {
       const response = await getDashboard();
       if (response.status) {
         setData(response);
+      } else {
+        await clearToken();
+        router.replace("/login");
       }
     } catch (error) {
       Alert.alert("Error", "Failed to refresh data");
