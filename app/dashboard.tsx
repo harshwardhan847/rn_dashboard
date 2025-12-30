@@ -103,14 +103,15 @@ export default function Dashboard() {
       <ScrollView
         style={styles.scrollView}
         showsVerticalScrollIndicator={false}
+        bounces={false}
       >
         <View style={styles.header}>
-          <View>
-            <Text style={styles.greeting}>Hello,</Text>
+          <View style={styles.userInfo}>
+            <Text style={styles.greeting}>Welcome back</Text>
             <Text style={styles.userName}>{data.user.name}</Text>
           </View>
           <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
-            <Text style={styles.logoutText}>Logout</Text>
+            <Text style={styles.logoutText}>⎋</Text>
           </TouchableOpacity>
         </View>
 
@@ -120,9 +121,12 @@ export default function Dashboard() {
             horizontal
             pagingEnabled
             showsHorizontalScrollIndicator={false}
+            decelerationRate="fast"
+            snapToInterval={width - 48}
+            contentContainerStyle={styles.carouselContent}
             onMomentumScrollEnd={(event) => {
               const slideIndex = Math.round(
-                event.nativeEvent.contentOffset.x / (width * 0.9)
+                event.nativeEvent.contentOffset.x / (width - 48)
               );
               setCurrentSlide(slideIndex);
             }}
@@ -151,47 +155,80 @@ export default function Dashboard() {
         </View>
 
         <View style={styles.statsContainer}>
-          <Text style={styles.sectionTitle}>Students</Text>
-          <View style={styles.statsRow}>
-            <View style={styles.statCard}>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>Students</Text>
+            <View style={styles.totalBadge}>
+              <Text style={styles.totalBadgeText}>
+                {data.dashboard.student.Boy + data.dashboard.student.Girl}
+              </Text>
+            </View>
+          </View>
+
+          <View style={styles.statsGrid}>
+            <View style={[styles.statCard, styles.statCardPrimary]}>
+              <View style={styles.statIcon}>
+                <Text style={styles.statIconText}>♂</Text>
+              </View>
               <Text style={styles.statValue}>{data.dashboard.student.Boy}</Text>
               <Text style={styles.statLabel}>Boys</Text>
             </View>
-            <View style={styles.statCard}>
+
+            <View style={[styles.statCard, styles.statCardSecondary]}>
+              <View style={styles.statIcon}>
+                <Text style={styles.statIconText}>♀</Text>
+              </View>
               <Text style={styles.statValue}>
                 {data.dashboard.student.Girl}
               </Text>
               <Text style={styles.statLabel}>Girls</Text>
             </View>
-            <View style={styles.statCard}>
-              <Text style={styles.statValue}>
-                {data.dashboard.student.Boy + data.dashboard.student.Girl}
-              </Text>
-              <Text style={styles.statLabel}>Total</Text>
-            </View>
           </View>
 
-          <Text style={[styles.sectionTitle, styles.sectionTitleMargin]}>
-            Financials
-          </Text>
-          <View style={styles.statsRow}>
-            <View style={styles.statCard}>
-              <Text style={styles.statValue}>
-                ₹{(data.dashboard.amount.Total / 1000).toFixed(0)}k
-              </Text>
-              <Text style={styles.statLabel}>Total</Text>
+          <View style={styles.divider} />
+
+          <Text style={styles.sectionTitle}>Financials</Text>
+
+          <View style={styles.financialCard}>
+            <View style={styles.financialRow}>
+              <View style={styles.financialItem}>
+                <Text style={styles.financialLabel}>Total Amount</Text>
+                <Text style={styles.financialValue}>
+                  ₹{data.dashboard.amount.Total.toLocaleString("en-IN")}
+                </Text>
+              </View>
             </View>
-            <View style={styles.statCard}>
-              <Text style={styles.statValue}>
-                ₹{(data.dashboard.amount.Paid / 1000).toFixed(0)}k
-              </Text>
-              <Text style={styles.statLabel}>Paid</Text>
+
+            <View style={styles.progressBar}>
+              <View
+                style={[
+                  styles.progressFill,
+                  {
+                    width: `${
+                      (data.dashboard.amount.Paid /
+                        data.dashboard.amount.Total) *
+                      100
+                    }%`,
+                    backgroundColor,
+                  },
+                ]}
+              />
             </View>
-            <View style={styles.statCard}>
-              <Text style={styles.statValue}>
-                ₹{(data.dashboard.amount.due / 1000).toFixed(0)}k
-              </Text>
-              <Text style={styles.statLabel}>Due</Text>
+
+            <View style={styles.financialDetails}>
+              <View style={styles.financialDetailItem}>
+                <View style={[styles.indicator, { backgroundColor }]} />
+                <Text style={styles.detailLabel}>Paid</Text>
+                <Text style={styles.detailValue}>
+                  ₹{data.dashboard.amount.Paid.toLocaleString("en-IN")}
+                </Text>
+              </View>
+              <View style={styles.financialDetailItem}>
+                <View style={[styles.indicator, styles.indicatorDue]} />
+                <Text style={styles.detailLabel}>Due</Text>
+                <Text style={styles.detailValue}>
+                  ₹{data.dashboard.amount.due.toLocaleString("en-IN")}
+                </Text>
+              </View>
             </View>
           </View>
         </View>
@@ -216,44 +253,64 @@ const styles = StyleSheet.create({
   loadingText: {
     fontSize: 16,
     color: "#666",
+    fontWeight: "500",
   },
   header: {
     flexDirection: "row",
     justifyContent: "space-between",
-    alignItems: "center",
-    padding: 24,
+    alignItems: "flex-start",
+    paddingHorizontal: 24,
     paddingTop: 60,
+    paddingBottom: 20,
+  },
+  userInfo: {
+    flex: 1,
   },
   greeting: {
-    fontSize: 16,
-    color: "rgba(255,255,255,0.8)",
+    fontSize: 14,
+    color: "rgba(255,255,255,0.9)",
     marginBottom: 4,
+    fontWeight: "500",
+    letterSpacing: 0.5,
   },
   userName: {
-    fontSize: 24,
-    fontWeight: "700",
+    fontSize: 28,
+    fontWeight: "800",
     color: "#fff",
+    letterSpacing: -0.5,
   },
   logoutButton: {
-    backgroundColor: "rgba(255,255,255,0.2)",
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 8,
+    width: 40,
+    height: 40,
+    backgroundColor: "rgba(255,255,255,0.25)",
+    borderRadius: 20,
+    justifyContent: "center",
+    alignItems: "center",
+    backdropFilter: "blur(10px)",
   },
   logoutText: {
     color: "#fff",
-    fontSize: 14,
+    fontSize: 20,
     fontWeight: "600",
   },
   carouselContainer: {
-    marginBottom: 24,
+    marginBottom: 32,
+  },
+  carouselContent: {
+    paddingHorizontal: 24,
   },
   carouselItem: {
-    width: width * 0.9,
-    height: 180,
-    marginHorizontal: width * 0.05,
-    borderRadius: 16,
+    width: width - 48,
+    height: 200,
+    marginRight: 16,
+    borderRadius: 20,
     overflow: "hidden",
+    backgroundColor: "#fff",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 12,
+    elevation: 5,
   },
   carouselImage: {
     width: "100%",
@@ -262,55 +319,167 @@ const styles = StyleSheet.create({
   pagination: {
     flexDirection: "row",
     justifyContent: "center",
-    marginTop: 12,
+    marginTop: 16,
   },
   paginationDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: "rgba(255,255,255,0.4)",
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: "rgba(255,255,255,0.5)",
     marginHorizontal: 4,
   },
   paginationDotActive: {
     backgroundColor: "#fff",
-    width: 24,
+    width: 20,
   },
   statsContainer: {
     backgroundColor: "#fff",
-    borderTopLeftRadius: 32,
-    borderTopRightRadius: 32,
-    padding: 24,
-    minHeight: 400,
+    borderTopLeftRadius: 40,
+    borderTopRightRadius: 40,
+    paddingHorizontal: 24,
+    paddingTop: 32,
+    paddingBottom: 40,
+    minHeight: 500,
+  },
+  sectionHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 20,
   },
   sectionTitle: {
-    fontSize: 20,
+    fontSize: 22,
+    fontWeight: "800",
+    color: "#1a1a1a",
+    letterSpacing: -0.5,
+  },
+  totalBadge: {
+    backgroundColor: "#f0f0f0",
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 12,
+  },
+  totalBadgeText: {
+    fontSize: 16,
     fontWeight: "700",
     color: "#1a1a1a",
-    marginBottom: 16,
   },
-  sectionTitleMargin: {
-    marginTop: 24,
-  },
-  statsRow: {
+  statsGrid: {
     flexDirection: "row",
-    justifyContent: "space-between",
-    gap: 12,
+    gap: 16,
+    marginBottom: 32,
   },
   statCard: {
     flex: 1,
-    backgroundColor: "#f8f8f8",
-    borderRadius: 16,
-    padding: 20,
+    borderRadius: 20,
+    padding: 24,
+    alignItems: "flex-start",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 8,
+    elevation: 2,
+  },
+  statCardPrimary: {
+    backgroundColor: "#f8f9ff",
+  },
+  statCardSecondary: {
+    backgroundColor: "#fff5f8",
+  },
+  statIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: "rgba(0,0,0,0.05)",
+    justifyContent: "center",
     alignItems: "center",
+    marginBottom: 16,
+  },
+  statIconText: {
+    fontSize: 20,
   },
   statValue: {
-    fontSize: 28,
-    fontWeight: "700",
+    fontSize: 32,
+    fontWeight: "800",
     color: "#1a1a1a",
     marginBottom: 4,
+    letterSpacing: -1,
   },
   statLabel: {
-    fontSize: 14,
+    fontSize: 13,
     color: "#666",
+    fontWeight: "600",
+    textTransform: "uppercase",
+    letterSpacing: 0.5,
+  },
+  divider: {
+    height: 1,
+    backgroundColor: "#f0f0f0",
+    marginVertical: 32,
+  },
+  financialCard: {
+    backgroundColor: "#fafafa",
+    borderRadius: 20,
+    padding: 24,
+    marginTop: 20,
+  },
+  financialRow: {
+    marginBottom: 20,
+  },
+  financialItem: {
+    gap: 8,
+  },
+  financialLabel: {
+    fontSize: 13,
+    color: "#666",
+    fontWeight: "600",
+    textTransform: "uppercase",
+    letterSpacing: 0.5,
+  },
+  financialValue: {
+    fontSize: 36,
+    fontWeight: "800",
+    color: "#1a1a1a",
+    letterSpacing: -1,
+  },
+  progressBar: {
+    height: 8,
+    backgroundColor: "#e8e8e8",
+    borderRadius: 4,
+    overflow: "hidden",
+    marginBottom: 20,
+  },
+  progressFill: {
+    height: "100%",
+    borderRadius: 4,
+  },
+  financialDetails: {
+    flexDirection: "row",
+    gap: 24,
+  },
+  financialDetailItem: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  indicator: {
+    width: 12,
+    height: 12,
+    borderRadius: 6,
+  },
+  indicatorDue: {
+    backgroundColor: "#e8e8e8",
+  },
+  detailLabel: {
+    fontSize: 12,
+    color: "#999",
+    fontWeight: "600",
+    flex: 1,
+  },
+  detailValue: {
+    fontSize: 14,
+    fontWeight: "700",
+    color: "#1a1a1a",
   },
 });
