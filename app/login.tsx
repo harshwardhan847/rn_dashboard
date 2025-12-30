@@ -2,6 +2,7 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import {
   Alert,
+  Image,
   KeyboardAvoidingView,
   Platform,
   StyleSheet,
@@ -48,6 +49,11 @@ export default function Login() {
       style={styles.container}
     >
       <View style={styles.content}>
+        <Image
+          source={require("../assets/images/Logo.png")}
+          style={styles.logo}
+          resizeMode="contain"
+        />
         <Text style={styles.title}>Welcome</Text>
         <Text style={styles.subtitle}>Sign in to continue</Text>
 
@@ -96,6 +102,12 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: 24,
     justifyContent: "center",
+  },
+  logo: {
+    width: 200,
+    height: 85,
+    alignSelf: "center",
+    marginBottom: 40,
   },
   title: {
     fontSize: 32,
